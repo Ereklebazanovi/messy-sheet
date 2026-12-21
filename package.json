@@ -1,7 +1,6 @@
 {
   "name": "messy-sheet",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Reads messy spreadsheets into typed records, reports problems by cell, and plans changes before anything is written.",
   "keywords": [
     "excel",
