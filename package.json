@@ -34,7 +34,12 @@
     "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "read-excel-file": "^9.3.31"
   }
 }

@@ -41,7 +41,7 @@ export function detectHeader<Fields extends FieldDefinitions>(
     const title = cellText(value);
     if (!title) continue;
     const cell = cellAddress(row, column);
-    const field = sheet.headers.get(normalizeHeader(value));
+    const field = sheet.headers.get(normalizeHeader(value)) as FieldName<Fields> | undefined;
     if (field === undefined) header.ignored.push({ cell, title });
     else found.set(field, [...(found.get(field) ?? []), { column, cell, title }]);
   }

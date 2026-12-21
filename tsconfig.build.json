@@ -1,6 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    // No Node.js or browser types: the library must run in both, so the compiler rejects either
+    "types": [],
     "noEmit": false,
     "declaration": true,
     "rootDir": "src",

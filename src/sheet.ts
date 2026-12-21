@@ -20,7 +20,7 @@ export type FieldName<Fields extends FieldDefinitions> = Extract<keyof Fields, s
 export interface Sheet<Fields extends FieldDefinitions = FieldDefinitions> {
   readonly fields: Fields;
   /** Normalised column name to field name. */
-  readonly headers: ReadonlyMap<string, FieldName<Fields>>;
+  readonly headers: ReadonlyMap<string, string>;
 }
 
 type Value<Field extends FieldDefinition> = Field extends { key: true } | { required: true }
@@ -54,8 +54,8 @@ export function normalizeHeader(cell: Cell): string {
 export function defineSheet<const Fields extends FieldDefinitions>(fields: Fields): Sheet<Fields> {
   const keys = Object.keys(fields).filter((field) => fields[field]?.key);
   if (keys.length > 1) throw new Error(`Only one field can be the key, not ${keys.join(" and ")}`);
-  const headers = new Map<string, FieldName<Fields>>();
-  for (const field of Object.keys(fields) as FieldName<Fields>[]) {
+  const headers = new Map<string, string>();
+  for (const field of Object.keys(fields)) {
     for (const name of [field, ...(fields[field]?.synonyms ?? [])]) {
       const header = normalizeHeader(name);
       // An empty name would match every empty cell
