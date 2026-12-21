@@ -69,5 +69,16 @@ function detectDelimiter(text: string, sheet: Sheet): string {
     const { header, issues } = detectHeader(parseCsv(sample, delimiter), sheet);
     return header ? Object.keys(header.columns).length + issues.filter((issue) => issue.cell).length : 0;
   });
-  return DELIMITERS[scores.indexOf(Math.max(...scores))] ?? ",";
+  const best = Math.max(...scores);
+  if (best > 0) return DELIMITERS[scores.indexOf(best)] ?? ",";
+  // No known column names. The cells still have to be right, so that a person can point at the header
+  const regularity = DELIMITERS.map((delimiter) => countRegular(parseCsv(sample, delimiter)));
+  return DELIMITERS[regularity.indexOf(Math.max(...regularity))] ?? ",";
+}
+
+/** How many rows have the most usual width: a table repeats it, commas inside a text do not. The wider one wins a tie. */
+function countRegular(rows: string[][]): number {
+  const rowsOfWidth = new Map<number, number>();
+  for (const { length } of rows) if (length > 1) rowsOfWidth.set(length, (rowsOfWidth.get(length) ?? 0) + 1);
+  return Math.max(0, ...[...rowsOfWidth].map(([width, count]) => count - 1 / width));
 }

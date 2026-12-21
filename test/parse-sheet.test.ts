@@ -120,6 +120,18 @@ describe("csv", () => {
     expect(rows).toEqual([LAMP]);
   });
 
+  test.each([
+    ["semicolon, with decimal commas", "Ref;Label;Cost\nA-1;Lamp;12,50\nA-2;Shelf;9,90"],
+    ["semicolon, with commas in the text", "Ref;Label\nA-1;big, tall, white, new, sale\nA-2;Shelf\nA-3;Lamp"],
+    ["tab", "Ref\tLabel\tCost\nA-1\tLamp, white\t12,50"],
+    ["comma", "Ref,Label,Cost\nA-1,Lamp; white,12.50"],
+  ])("cells are split right when no column name is known: %s", async (_name, text) => {
+    const { cells, issues } = await parseSheet(bytes(text), products);
+    expect(issues.map((issue) => issue.code)).toEqual(["header_not_found"]);
+    expect(cells[0]?.slice(0, 2)).toEqual(["Ref", "Label"]);
+    expect(new Set(cells.map((row) => row.length)).size).toBe(1);
+  });
+
   const georgian = "კოდი,დასახელება,ფასი\n00123,სანათი,12.50";
   test.each([
     ["without a byte order mark, as Google Sheets writes it", bytes(georgian)],
