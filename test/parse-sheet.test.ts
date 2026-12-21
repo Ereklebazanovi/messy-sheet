@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { strToU8, zipSync } from "fflate";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { defineSheet, parseSheet } from "../src/index.js";
 import { products } from "./products.js";
 import { xlsx } from "./xlsx.js";
@@ -60,6 +60,40 @@ describe("xlsx", () => {
       { number: "00123", day: "2026-03-05", paid: true },
       { number: "00124", day: "2026-03-05", paid: false },
     ]);
+  });
+
+  /** Rebuilds a file the way another program would write it. */
+  const rewrite = (file: Uint8Array, ...changes: [name: string, from: string, to: string][]) => {
+    const files = unzipSync(file);
+    for (const [name, from, to] of changes) {
+      const before = strFromU8(files[name] ?? new Uint8Array());
+      expect(before).toContain(from);
+      files[name] = strToU8(before.replaceAll(from, to));
+    }
+    return zipSync(files);
+  };
+
+  test("a style without a number format does not make the file unreadable", async () => {
+    const file = rewrite(
+      xlsx([TITLES, [{ value: 123, format: "00000" }, "Desk lamp", 25.5, 4]]),
+      ["xl/styles.xml", '<xf numFmtId="0"/>', '<xf fontId="0"/>'],
+      ["xl/worksheets/sheet1.xml", '<c r="A1"', '<c r="A1" s="0"'],
+    );
+    const { rows, issues } = await parseSheet(file, products);
+    expect(issues).toEqual([]);
+    expect(rows).toEqual([{ ...LAMP, code: "00123" }]);
+  });
+
+  test("a format with a number that belongs to Excel is still read, as SheetJS writes it", async () => {
+    // 57 is a date in Chinese Excel, 60 is not used
+    const file = rewrite(
+      xlsx([TITLES, [{ value: 123, format: "00000" }, "Desk lamp", { value: 25.5, format: "0.00 ₾" }, 4]]),
+      ["xl/styles.xml", 'numFmtId="165"', 'numFmtId="60"'],
+      ["xl/styles.xml", 'numFmtId="166"', 'numFmtId="57"'],
+    );
+    const { rows, issues } = await parseSheet(file, products);
+    expect(issues).toEqual([]);
+    expect(rows).toEqual([{ ...LAMP, code: "00123" }]);
   });
 
   test("only the first sheet is read", async () => {

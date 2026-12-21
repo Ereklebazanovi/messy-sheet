@@ -1,6 +1,6 @@
 {
   "name": "messy-sheet",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reads messy spreadsheets into typed records, reports problems by cell, and plans changes before anything is written.",
   "keywords": [
     "excel",
@@ -36,7 +36,7 @@
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.build.json",
     "typecheck": "tsc && tsc -p demo",
-    "test": "node scripts/test.js",
+    "test": "node scripts/test.js --dir test",
     "demo": "vite demo --open",
     "demo:build": "vite build demo",
     "check": "npm run typecheck && npm test && npm run build && npm run demo:build",
