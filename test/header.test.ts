@@ -1,8 +1,9 @@
 import { describe, expect, expectTypeOf, test } from "vitest";
-import { detectHeader, type Rows } from "../src/index.js";
+import type { Cells } from "../src/index.js";
+import { detectHeader } from "../src/header.js";
 import { products } from "./products.js";
 
-const codes = (rows: Rows) => detectHeader(rows, products).issues.map((issue) => issue.code);
+const codes = (cells: Cells) => detectHeader(cells, products).issues.map((issue) => issue.code);
 
 describe("matching columns", () => {
   test.each([
@@ -93,8 +94,8 @@ describe("finding the row", () => {
 
   test("only the first 10 rows with content are searched", () => {
     const titles = ["Code", "Name", "Price"];
-    const notes = (count: number): Rows => Array.from({ length: count }, () => ["note"]);
-    const empty: Rows = Array.from({ length: 30 }, () => []);
+    const notes = (count: number): Cells => Array.from({ length: count }, () => ["note"]);
+    const empty: Cells = Array.from({ length: 30 }, () => []);
     expect(detectHeader([...empty, ...notes(9), titles], products).header?.row).toBe(39);
     expect(codes([...notes(10), titles])).toEqual(["header_not_found"]);
   });

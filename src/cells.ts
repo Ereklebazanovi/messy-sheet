@@ -1,8 +1,8 @@
 /** One cell as a file reader returns it. Empty cells are null, undefined or "". */
 export type Cell = string | number | boolean | Date | null | undefined;
 
-/** A sheet as plain rows. `rows[0][0]` is A1, so leading empty rows and columns must be kept. */
-export type Rows = readonly (readonly Cell[])[];
+/** A sheet as plain rows of cells. `cells[0][0]` is A1, so leading empty rows and columns must be kept. */
+export type Cells = readonly (readonly Cell[])[];
 
 /** The cell as one line of text without extra spaces. */
 export function cellText(cell: Cell): string {

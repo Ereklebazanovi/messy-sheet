@@ -1,4 +1,4 @@
-import { cellAddress, cellText, type Cell, type Rows } from "./cells.js";
+import { cellAddress, cellText, type Cells } from "./cells.js";
 import type { Issue } from "./issues.js";
 import { normalizeHeader, type FieldDefinitions, type FieldName, type Sheet } from "./sheet.js";
 
@@ -7,7 +7,7 @@ const MAX_SCANNED_ROWS = 10;
 const MIN_KNOWN_COLUMNS = 2;
 
 export interface Header<Field extends string = string> {
-  /** Zero-based index of the header row in `rows`. */
+  /** Zero-based index of the header row. */
   row: number;
   /** Zero-based column of each recognised field. A field with two columns is left out. */
   columns: Partial<Record<Field, number>>;
@@ -22,11 +22,11 @@ export interface HeaderResult<Field extends string = string> {
 
 /** Finds the header row and matches its columns to the fields of the sheet definition. */
 export function detectHeader<Fields extends FieldDefinitions>(
-  rows: Rows,
+  cells: Cells,
   sheet: Sheet<Fields>,
 ): HeaderResult<FieldName<Fields>> {
   const fields = Object.keys(sheet.fields) as FieldName<Fields>[];
-  const row = findHeaderRow(rows, sheet.headers, Math.min(MIN_KNOWN_COLUMNS, fields.length));
+  const row = findHeaderRow(cells, sheet.headers, Math.min(MIN_KNOWN_COLUMNS, fields.length));
   if (row === null) {
     const expected = fields.map((field) => `"${field}"`).join(", ");
     const message = `No header row in the first ${MAX_SCANNED_ROWS} non-empty rows. Expected columns: ${expected}.`;
@@ -37,7 +37,7 @@ export function detectHeader<Fields extends FieldDefinitions>(
   const header: Header<FieldName<Fields>> = { row, columns: {}, ignored: [] };
   const issues: Issue[] = [];
 
-  for (const [column, value] of (rows[row] ?? []).entries()) {
+  for (const [column, value] of (cells[row] ?? []).entries()) {
     const title = cellText(value);
     if (!title) continue;
     const cell = cellAddress(row, column);
@@ -69,17 +69,17 @@ export function detectHeader<Fields extends FieldDefinitions>(
 
 /** The row that names the most different fields. The first one wins a tie. */
 function findHeaderRow(
-  rows: Rows,
+  cells: Cells,
   headers: ReadonlyMap<string, string>,
   minimum: number,
 ): number | null {
   let best: number | null = null;
   let bestCount = 0;
   let scanned = 0;
-  for (const [index, cells] of rows.entries()) {
-    if (isEmptyRow(cells)) continue;
+  for (const [index, row] of cells.entries()) {
+    if (row.every((cell) => cellText(cell) === "")) continue;
     if (++scanned > MAX_SCANNED_ROWS) break;
-    const known = new Set(cells.map((cell) => headers.get(normalizeHeader(cell))));
+    const known = new Set(row.map((cell) => headers.get(normalizeHeader(cell))));
     known.delete(undefined);
     if (known.size >= minimum && known.size > bestCount) {
       best = index;
@@ -88,5 +88,3 @@ function findHeaderRow(
   }
   return best;
 }
-
-const isEmptyRow = (cells: readonly Cell[]) => cells.every((cell) => cellText(cell) === "");

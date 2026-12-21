@@ -56,6 +56,12 @@ describe("defineSheet", () => {
     );
   });
 
+  test("two key fields throw", () => {
+    expect(() => defineSheet({ code: { type: "text", key: true }, barcode: { type: "text", key: true } })).toThrow(
+      "Only one field can be the key, not code and barcode",
+    );
+  });
+
   test("an unknown field type does not compile", () => {
     // @ts-expect-error "number" is not a field type
     defineSheet({ price: { type: "number" } });
