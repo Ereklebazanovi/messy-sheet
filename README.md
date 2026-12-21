@@ -1,5 +1,7 @@
 # messy-sheet
 
+[![CI](https://github.com/Ereklebazanovi/messy-sheet/actions/workflows/ci.yml/badge.svg)](https://github.com/Ereklebazanovi/messy-sheet/actions/workflows/ci.yml)
+
 Reads messy Excel and CSV files into typed rows, tells you exactly which cells it could not trust, and plans the
 changes before you write anything.
 

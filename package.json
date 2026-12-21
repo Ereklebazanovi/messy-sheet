@@ -13,6 +13,12 @@
   ],
   "author": "Erekle Bazanovi",
   "license": "MIT",
+  "homepage": "https://ereklebazanovi.github.io/messy-sheet/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ereklebazanovi/messy-sheet.git"
+  },
+  "bugs": "https://github.com/Ereklebazanovi/messy-sheet/issues",
   "type": "module",
   "exports": {
     ".": {
@@ -34,7 +40,8 @@
     "test": "node scripts/test.js",
     "demo": "vite demo --open",
     "demo:build": "vite build demo",
-    "check": "npm run typecheck && npm test && npm run build && npm run demo:build"
+    "check": "npm run typecheck && npm test && npm run build && npm run demo:build",
+    "prepublishOnly": "npm run check"
   },
   "dependencies": {
     "fflate": "^0.8.4",
