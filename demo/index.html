@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>messy-sheet: messy spreadsheets in, typed rows out</title>
+    <meta
+      name="description"
+      content="Drop an Excel or CSV file and see which rows are ready, which cells are not, and what would change. The file stays in your browser."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231d6f42' d='M1 1h14v14H1z'/%3E%3Cpath fill='%23fff' d='M3 3h4v4H3zM9 9h4v4H9zM3 9h4v4H3z'/%3E%3Cpath fill='%23ff8a6b' d='M9 3h4v4H9z'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <strong>messy-sheet</strong>
+      <nav>
+        <a href="https://github.com/Ereklebazanovi/messy-sheet">GitHub</a>
+        <a href="https://www.npmjs.com/package/messy-sheet">npm</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Messy spreadsheets in, typed rows out</h1>
+      <p class="lead">
+        Drop an Excel or CSV file anywhere on this page. The header row is found, clear values are read, and every
+        cell that could be read wrongly is shown to you instead of being guessed.
+      </p>
+      <div class="actions">
+        <label class="button primary">
+          Open your file
+          <input id="file" type="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt" />
+        </label>
+        <button id="sample" type="button">Show the sample</button>
+        <a id="download" download="messy-sample.xlsx">Download the sample</a>
+        <span class="note">Your file is read in this browser and is not uploaded.</span>
+      </div>
+
+      <section aria-labelledby="sheet-title">
+        <div class="section-head">
+          <h2 id="sheet-title">Sample price list</h2>
+          <p id="summary" role="status"></p>
+        </div>
+        <div class="workspace">
+          <div class="sheet">
+            <p class="bar"><b id="bar-cell"></b><span id="bar-text"></span></p>
+            <div id="grid" class="scroll" tabindex="0" role="region" aria-label="The file"></div>
+          </div>
+          <div class="problems">
+            <h3 id="problems-title">Problems</h3>
+            <ol id="problems"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="rows-title">
+        <h2 id="rows-title">Rows your code receives</h2>
+        <div id="rows" class="scroll" tabindex="0" role="region" aria-labelledby="rows-title"></div>
+      </section>
+
+      <section id="plan-section" aria-labelledby="plan-title">
+        <h2 id="plan-title">What would change in the shop</h2>
+        <p>The sample shop already has three products. Nothing is written: your code decides what to do with the plan.</p>
+        <div id="plan"></div>
+      </section>
+
+      <section aria-labelledby="fields-title">
+        <h2 id="fields-title">Columns to look for</h2>
+        <p>Change this list to fit your own file. Other names are separated by commas and can be in any language.</p>
+        <div class="scroll"><table id="fields"></table></div>
+        <button id="add" type="button">Add a field</button>
+        <p id="fields-error" class="error" role="alert"></p>
+        <pre id="code" tabindex="0" aria-label="The same list as code"></pre>
+      </section>
+    </main>
+    <div id="drop" hidden>Drop the file to read it</div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

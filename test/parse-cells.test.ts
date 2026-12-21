@@ -140,6 +140,11 @@ describe("rows that are not records", () => {
   });
 });
 
+test("the original cells are returned for showing the problems in place", () => {
+  const cells: Cells = [TITLES, ["LMP-1", "Desk lamp", null, "1,200", 4]];
+  expect(parseCells(cells, products).cells).toBe(cells);
+});
+
 test("a definition without a key reads repeated rows as they are", () => {
   const visits = defineSheet({ day: { type: "date", required: true }, guests: { type: "integer" } });
   const { rows, issues, totals } = parseCells(

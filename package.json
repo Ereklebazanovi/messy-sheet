@@ -12,6 +12,7 @@
     "typescript"
   ],
   "author": "Erekle Bazanovi",
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": {
@@ -29,17 +30,20 @@
   "scripts": {
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.build.json",
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p demo",
     "test": "node scripts/test.js",
-    "check": "npm run typecheck && npm test && npm run build"
-  },
-  "devDependencies": {
-    "@types/node": "^22.20.8",
-    "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "demo": "vite demo --open",
+    "demo:build": "vite build demo",
+    "check": "npm run typecheck && npm test && npm run build && npm run demo:build"
   },
   "dependencies": {
     "fflate": "^0.8.4",
     "read-excel-file": "^9.3.31"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }

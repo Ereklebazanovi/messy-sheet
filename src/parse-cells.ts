@@ -30,6 +30,8 @@ export interface ParseResult<Fields extends FieldDefinitions = FieldDefinitions>
   header: Header<FieldName<Fields>> | null;
   /** Totals rows that were skipped, by the cell that has the label. */
   totals: { cell: string; title: string }[];
+  /** The file as it was read, for showing the problems in place. `cells[13][2]` is C14. */
+  cells: Cells;
 }
 
 /** Turns plain cells into typed rows. Use it when the cells do not come from a file. */
@@ -39,7 +41,7 @@ export function parseCells<Fields extends FieldDefinitions>(
   options: ParseOptions = {},
 ): ParseResult<Fields> {
   const { header, issues } = detectHeader(cells, sheet);
-  const result: ParseResult<Fields> = { rows: [], issues, header, totals: [] };
+  const result: ParseResult<Fields> = { rows: [], issues, header, totals: [], cells };
   // With an unclear header every row could be read wrongly
   if (!header || issues.length > 0) return result;
 

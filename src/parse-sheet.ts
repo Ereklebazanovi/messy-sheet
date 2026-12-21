@@ -13,6 +13,6 @@ export async function parseSheet<Fields extends FieldDefinitions>(
   options: ParseOptions = {},
 ): Promise<ParseResult<Fields>> {
   const content = await readFile(file, sheet);
-  if ("issue" in content) return { rows: [], issues: [content.issue], header: null, totals: [] };
+  if ("issue" in content) return { rows: [], issues: [content.issue], header: null, totals: [], cells: [] };
   return parseCells(content.cells, sheet, options);
 }
