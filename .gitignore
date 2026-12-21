@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+.env*
+.DS_Store
+
+# Private working notes, never published
+CLAUDE.md
+PLAN.md
+.private/
