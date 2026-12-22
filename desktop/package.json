@@ -27,7 +27,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.8.2",
     "electron-vite": "^6.0.0",
-    "messy-sheet": "^0.1.0",
+    "messy-sheet": "^0.1.1",
     "playwright-core": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
