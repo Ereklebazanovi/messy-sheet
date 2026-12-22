@@ -24,6 +24,7 @@ export type Action =
   | { type: "column"; column: number; title: string; field: string | null; sameField: number[] }
   | { type: "header"; row: number | null }
   | { type: "options"; options: ParseOptions }
+  | { type: "template"; fields: Field[] }
   | { type: "add" }
   | { type: "remove"; index: number }
   | { type: "change"; index: number; change: Partial<Field> };
@@ -58,6 +59,11 @@ export function reduce(state: State, action: Action): State {
       return { ...state, corrections: { headerRow: action.row, columns: {} } };
     case "options":
       return { ...state, options: action.options };
+    case "template": {
+      const names = new Set(action.fields.map(({ name }) => name));
+      const columns = Object.entries(state.corrections.columns).filter(([, field]) => field === null || names.has(field));
+      return { ...state, fields: action.fields, corrections: { ...state.corrections, columns: Object.fromEntries(columns) } };
+    }
     case "add": {
       const names = new Set(state.fields.map(({ name }) => name));
       let number = state.fields.length + 1;

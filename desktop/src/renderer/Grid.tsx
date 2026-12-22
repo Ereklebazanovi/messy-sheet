@@ -21,12 +21,13 @@ const cellText = (cell: Cell) => {
 export function Grid(props: {
   reading: Reading;
   problems: Map<string, Issue[]>;
+  changed: Map<string, string>;
   fields: Field[];
   selected: Place | null;
   onSelect: (place: Place) => void;
   onColumn: (column: number, title: string, field: string | null) => void;
 }) {
-  const { reading, problems, fields, selected, onSelect, onColumn } = props;
+  const { reading, problems, changed, fields, selected, onSelect, onColumn } = props;
   const { cells, headerRow, fieldOfColumn } = reading;
   const box = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ top: 0, height: 600 });
@@ -128,6 +129,7 @@ export function Grid(props: {
                 const isSelected = selected?.row === row && selected.column === column;
                 const names = [
                   problems.has(address) && "problem",
+                  changed.has(address) && "changed",
                   isSelected && "selected",
                   headerRow !== null && !fieldOfColumn.has(column) && "ignored",
                   typeof line[column] === "number" && "amount",

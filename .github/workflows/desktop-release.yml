@@ -1,0 +1,43 @@
+name: Desktop release
+
+# Pushing the tag "desktop-v0.2.0" builds the installer and publishes it. Installed copies find it by themselves.
+on:
+  push:
+    tags: ["desktop-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: The tag and package.json say the same version
+        run: test "$GITHUB_REF_NAME" = "desktop-v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npx -y firebase-tools@16 setup:emulators:firestore
+      - run: npm run check
+      - run: npm run installer
+      - name: The installer installs a program that works
+        run: |
+          version=$(node -p "require('./package.json').version")
+          node scripts/check-installer.mjs "release/messy-sheet-setup-$version.exe" "$version" "$RUNNER_TEMP/Messy Sheet"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          gh release create "$GITHUB_REF_NAME" --verify-tag --latest --generate-notes --title "Messy Sheet for Windows $version" \
+            "release/messy-sheet-setup-$version.exe" release/latest.yml

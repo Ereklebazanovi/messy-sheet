@@ -4,10 +4,10 @@ import type { Field } from "./fields";
 
 /** An .xlsx file with one header row and only the rows without a problem. */
 export async function toCleanFile(fields: Field[], rows: ParseResult["rows"]): Promise<Uint8Array<ArrayBuffer>> {
-  const header = fields.map(({ name }): Cell => ({ value: name, type: String, format: "@", fontWeight: "bold" }));
+  const header = fields.map(({ name, title }): Cell => ({ value: title || name, type: String, format: "@", fontWeight: "bold" }));
   const lines = rows.map((row) => fields.map((field) => toCell(field, row[field.name] ?? null)));
-  const columns = fields.map(({ name }) => {
-    const longest = Math.max(name.length, ...rows.slice(0, 500).map((row) => String(row[name] ?? "").length));
+  const columns = fields.map(({ name, title }) => {
+    const longest = Math.max((title || name).length, ...rows.slice(0, 500).map((row) => String(row[name] ?? "").length));
     return { width: Math.min(60, longest + 3) };
   });
   const blob = await writeExcelFile([header, ...lines], { columns, stickyRowsCount: 1 }).toBlob();

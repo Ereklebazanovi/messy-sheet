@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch } from "react";
+import { useEffect, useRef, useState, type Dispatch } from "react";
 import type { FieldType } from "messy-sheet";
 import type { Field } from "./fields";
 import type { Action } from "./state";
@@ -11,8 +11,14 @@ const TYPES: { type: FieldType; label: string }[] = [
   { type: "boolean", label: "Yes or no" },
 ];
 
-export function FieldList(props: { fields: Field[]; mistake: string; dispatch: Dispatch<Action> }) {
-  const { fields, mistake, dispatch } = props;
+export function FieldList(props: {
+  fields: Field[];
+  mistake: string;
+  dispatch: Dispatch<Action>;
+  onTemplate: (template: File) => void;
+}) {
+  const { fields, mistake, dispatch, onTemplate } = props;
+  const picker = useRef<HTMLInputElement>(null);
   return (
     <>
       <p className="hint">What to look for in every file. When you choose a column in the sheet, its title is added here.</p>
@@ -48,6 +54,12 @@ export function FieldList(props: { fields: Field[]; mistake: string; dispatch: D
                   Required
                 </label>
               </div>
+              <div className="line">
+                <label className="title-box">
+                  Saved as
+                  <TextBox label={`Column title of ${field.name} in the saved file`} value={field.title || field.name} onCommit={(title) => change({ title })} />
+                </label>
+              </div>
               <ul className="names" aria-label={`Other names of ${field.name}`}>
                 {field.synonyms.map((name) => (
                   <li key={name}>
@@ -74,7 +86,21 @@ export function FieldList(props: { fields: Field[]; mistake: string; dispatch: D
           );
         })}
       </ul>
-      <button type="button" onClick={() => dispatch({ type: "add" })}>Add a field</button>
+      <input
+        ref={picker}
+        id="template-file"
+        type="file"
+        hidden
+        accept=".xlsx,.xlsm,.csv,.tsv,.txt"
+        onChange={(event) => {
+          const template = event.target.files?.[0];
+          if (template) onTemplate(template);
+          event.target.value = "";
+        }}
+      />
+      <button type="button" className="wide" onClick={() => dispatch({ type: "add" })}>Add a field</button>
+      <button type="button" className="wide" onClick={() => picker.current?.click()}>Take the columns of a template</button>
+      <p className="hint">The saved file will have the same columns, in the same order, as the file that you choose.</p>
     </>
   );
 }

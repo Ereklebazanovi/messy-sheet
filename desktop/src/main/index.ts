@@ -2,7 +2,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session, shell, type IpcMainInvokeEvent } from "electron";
 import type { FileUpdate, SaveResult } from "../shared/api";
+import { chooseKey, forgetKey, project, readRecords, writeRecords } from "./database";
 import { followFile } from "./follow-file";
+import { followUpdates, restartToUpdate } from "./updates";
 
 /** Only these can be opened, so "Open in Excel" can never start a program that was dropped by mistake. */
 const SPREADSHEETS = [".xlsx", ".xlsm", ".csv", ".tsv", ".txt"];
@@ -84,6 +86,13 @@ handle("save", async (suggestedName: unknown, bytes: unknown): Promise<SaveResul
   }
 });
 
+handle("project", project);
+handle("choose-key", () => (window ? chooseKey(window) : null));
+handle("forget-key", forgetKey);
+handle("read-records", readRecords);
+handle("write-records", (writing: unknown) => (window ? writeRecords(window, writing) : null));
+handle("restart-to-update", restartToUpdate);
+
 function createWindow() {
   window = new BrowserWindow({
     width: 1280,
@@ -124,6 +133,11 @@ function createMenu() {
   );
 }
 
+// Its own settings while developing, so that it can run next to the installed program
+if (!app.isPackaged && !app.commandLine.hasSwitch("user-data-dir")) {
+  app.setPath("userData", `${app.getPath("userData")} dev`);
+}
+
 if (app.requestSingleInstanceLock()) {
   app.on("second-instance", () => {
     if (window?.isMinimized()) window.restore();
@@ -141,6 +155,7 @@ if (app.requestSingleInstanceLock()) {
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
     createMenu();
     createWindow();
+    followUpdates((version) => window?.webContents.send("update-ready", version));
   });
 } else {
   app.quit();

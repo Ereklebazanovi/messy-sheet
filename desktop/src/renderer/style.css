@@ -10,6 +10,8 @@
   --red: #b3301a;
   --red-soft: #fde6df;
   --on-green: #ffffff;
+  --blue: #1f5a9c;
+  --blue-soft: #e0ecfa;
   --mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
   color-scheme: light dark;
 }
@@ -26,6 +28,8 @@
     --red: #ff9a80;
     --red-soft: #45211a;
     --on-green: #0d1a13;
+    --blue: #8fc0f5;
+    --blue-soft: #1a324c;
   }
 }
 * { box-sizing: border-box; }
@@ -109,3 +113,31 @@ aside { display: flex; flex-direction: column; min-height: 0; border-left: 1px s
 .names li button { padding: 3px 8px; border: 0; background: none; color: var(--quiet); }
 .names .add { padding: 0; background: none; }
 .names .add input { width: 9.5em; padding: 3px 8px; }
+
+.row > .changed { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.wide { width: 100%; margin-top: 8px; }
+.wide + .hint { margin: 8px 0 14px; }
+.title-box { flex: 1; color: var(--quiet); }
+.title-box input { flex: 1; color: var(--ink); }
+.database { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.database .line { justify-content: space-between; }
+.database .line b { overflow-wrap: anywhere; }
+.database label { display: grid; grid-template-columns: 5.6em 1fr; align-items: center; margin-top: 8px; font-size: 0.93rem; }
+#pane [role="status"] > p { margin-top: 12px; overflow-wrap: anywhere; }
+.result { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.result h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.result > p { margin-top: 4px; }
+.result .warning { margin-top: 10px; font-size: 0.93rem; }
+.write { display: grid; gap: 8px; margin: 14px 0; }
+.write label { display: flex; align-items: center; gap: 8px; }
+.changes { margin-top: 10px; }
+.changes li { border-top: 1px solid var(--line); }
+.changes button { display: grid; grid-template-columns: minmax(5em, 8em) 1fr; gap: 8px; width: 100%; padding: 9px 4px; border: 0; border-radius: 0; background: none; text-align: left; font-size: 0.93rem; }
+.changes button:hover { background: var(--card); }
+.changes b, .changes span { overflow-wrap: anywhere; white-space: pre-line; }
+.changes b { font-family: var(--mono); }
+.changes .new b { color: var(--green); }
+.changes .changed b { color: var(--blue); }
+.changes .blocked b { color: var(--red); }
+.update { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.welcome small { position: absolute; bottom: 18px; color: var(--quiet); }

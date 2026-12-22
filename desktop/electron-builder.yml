@@ -1,0 +1,33 @@
+appId: io.github.ereklebazanovi.messy-sheet
+productName: Messy Sheet
+directories:
+  output: release
+# Vite has already bundled everything that the app needs
+files:
+  - out/**
+  - package.json
+electronLanguages: en-US
+
+# The installed program cannot be started as plain Node or with a debugger, and runs only its own code
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+win:
+  target: nsis
+nsis:
+  # Installs for this user only, so it needs no administrator
+  oneClick: true
+  perMachine: false
+  differentialPackage: false
+  # GitHub changes spaces in the names of files
+  artifactName: messy-sheet-setup-${version}.exe
+
+# The newest GitHub release. The npm package has only tags and no releases, so the two cannot be mixed up.
+publish:
+  provider: generic
+  url: https://github.com/Ereklebazanovi/messy-sheet/releases/latest/download

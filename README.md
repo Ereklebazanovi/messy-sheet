@@ -7,6 +7,9 @@ changes before you write anything.
 
 **[Try it with your own file](https://ereklebazanovi.github.io/messy-sheet/)**. The file stays in your browser.
 
+Not a developer? [Messy Sheet for Windows](https://github.com/Ereklebazanovi/messy-sheet/tree/main/desktop) does the same
+in a window and can write the changes to Firestore.
+
 ```ts
 import { defineSheet, parseSheet, planChanges } from "messy-sheet";
 

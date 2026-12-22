@@ -1,7 +1,10 @@
 import { defineSheet, type FieldDefinitions, type FieldType, type Sheet } from "messy-sheet";
 
 export interface Field {
+  /** Also the name of the field in the database. */
   name: string;
+  /** The column title in the saved file. Without it the title is the name. */
+  title?: string;
   type: FieldType;
   /** Other column names that mean this field. */
   synonyms: string[];
@@ -34,6 +37,27 @@ export function toSheet(fields: Field[]): Sheet {
     definitions[name] = { type, synonyms, required, key };
   }
   return defineSheet(definitions);
+}
+
+/** The form in which the library compares column names. Throws if the title has no text. */
+const comparable = (title: string) => [...defineSheet({ [title]: { type: "text" } }).headers.keys()][0] ?? "";
+
+/**
+ * Takes the columns of a template, in its order, so that the saved file has the same shape. A known
+ * column keeps its type and names. A new one is text, because text is the only type that loses nothing.
+ */
+export function fieldsOfTemplate(fields: Field[], titles: string[]): Field[] {
+  const { headers } = toSheet(fields);
+  const result: Field[] = [];
+  for (const title of titles) {
+    const known = fields.find(({ name }) => name === headers.get(comparable(title)));
+    if (known && result.some(({ name }) => name === known.name)) {
+      throw new Error(`Two columns of the template mean "${known.name}". The second one is "${title}".`);
+    }
+    result.push(known ? { ...known, title } : { ...field(title, "text", []), title });
+  }
+  toSheet(result);
+  return result;
 }
 
 /** Remembers a title for the next file. If the title already means something else, nothing changes. */
