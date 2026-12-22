@@ -63,7 +63,7 @@ Node 22.12 or newer. The database tests use the Firestore emulator, which needs 
 ```sh
 npm ci
 npm start
-npx firebase-tools setup:emulators:firestore # once
+npm run emulator # once, downloads the emulator
 npm run check
 ```
 

@@ -27,7 +27,7 @@ jobs:
       - name: The tag and package.json say the same version
         run: test "$GITHUB_REF_NAME" = "desktop-v$(node -p "require('./package.json').version")"
       - run: npm ci
-      - run: npx -y firebase-tools@16 setup:emulators:firestore
+      - run: npm run emulator
       - run: npm run check
       - run: npm run installer
       - name: The installer installs a program that works

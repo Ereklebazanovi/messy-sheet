@@ -20,6 +20,7 @@
     "test:app": "electron-vite build && node ../scripts/test.js --dir test/app",
     "check": "npm run typecheck && npm test && npm run test:firestore && npm run test:app",
     "test:firestore": "node ../scripts/test.js --dir test/firestore",
+    "emulator": "node scripts/get-emulator.mjs",
     "installer": "electron-vite build && electron-builder --win --publish never"
   },
   "devDependencies": {

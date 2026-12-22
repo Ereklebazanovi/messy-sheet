@@ -20,7 +20,7 @@ async function freePort(): Promise<number> {
 export async function startEmulator() {
   const jars = (await readdir(FOLDER).catch(() => [])).filter((name) => /^cloud-firestore-emulator-.*\.jar$/.test(name));
   const jar = jars.sort().at(-1);
-  if (!jar) throw new Error("Download the emulator first: npx firebase-tools setup:emulators:firestore (it needs Java)");
+  if (!jar) throw new Error("Download the emulator first: npm run emulator (it needs Java 21)");
   const host = `127.0.0.1:${await freePort()}`;
   const args = ["-jar", path.join(FOLDER, jar), "--host", "127.0.0.1", "--port", host.split(":")[1] ?? ""];
   const emulator = spawn("java", args, { stdio: "ignore" });
